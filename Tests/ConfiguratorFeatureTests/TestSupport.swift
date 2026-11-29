@@ -33,6 +33,8 @@ final class Fakes: Sendable {
   /// "register" / "unregister" in call order.
   let registrationCalls = LockIsolated<[String]>([])
   let openedPanes = LockIsolated<[SystemSettingsClient.Pane]>([])
+  /// Every Dock icon change, in call order.
+  let dockIconChanges = LockIsolated<[Bool]>([])
   let pauseRequests = LockIsolated<[Bool]>([])
   let startRequests = LockIsolated(0)
   let states: AsyncStream<HelperConnectionState>
@@ -121,6 +123,9 @@ final class Fakes: Sendable {
     )
     dependencies.systemSettings = SystemSettingsClient(open: { pane in
       self.openedPanes.withValue { $0.append(pane) }
+    })
+    dependencies.dock = DockClient(setIconVisible: { visible in
+      self.dockIconChanges.withValue { $0.append(visible) }
     })
     dependencies.finder = FinderClient(reveal: { url in self.revealedURLs.withValue { $0.append(url) } })
     dependencies.modifierKeysSettings = ModifierKeysSettingsClient(remappedKeyboards: { self.remappedKeyboards.value })
