@@ -162,3 +162,6 @@ Verified 2026-11-21 updating v0.0.1 (build 6) to v0.0.2 (build 7), both from tag
     appears on layer lock and disappears afterwards.
 22. [ ] Double-tap timeout (default 250 ms) feels right: a deliberate double tap locks the layer, a normal
     tap-then-type does not. Try changing the timeout and check the new value applies.
+23. [ ] Turning off "Show KeyLayers in the Dock" removes the configurator's Dock icon and menu bar without
+    hiding its window. With the window closed, the helper's "Open KeyLayers…" brings it back. The choice
+    survives a relaunch with no Dock icon flashing up, and turning it on again restores the icon and menu bar.

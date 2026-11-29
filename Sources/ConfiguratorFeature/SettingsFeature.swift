@@ -3,7 +3,7 @@ import Foundation
 import KeymapModel
 import SharedConfig
 
-/// Settings: double-tap timeout, layer HUD, menu bar text, launch helper at login.
+/// Settings: double-tap timeout, layer HUD, menu bar text, Dock icon, launch helper at login.
 ///
 /// Configuration fields change through explicit actions (not bindings) so the read-only guard
 /// runs before anything is written.
@@ -13,6 +13,7 @@ public struct SettingsFeature: Sendable {
   public struct State: Equatable {
     @Shared(.configuration) public var configuration: Configuration
     @Shared(.launchHelperAtLogin) public var launchAtLogin: Bool
+    @Shared(.showDockIcon) public var showDockIcon: Bool
     /// Why the last registration change failed, if it did.
     public var registrationError: String?
 
@@ -28,6 +29,7 @@ public struct SettingsFeature: Sendable {
     case showLayerHUDChanged(Bool)
     case menuBarShowsKeymapChanged(Bool)
     case menuBarShowsLayerChanged(Bool)
+    case showDockIconChanged(Bool)
     case launchAtLoginChanged(Bool)
     case registrationFailed(String)
     case doneTapped
@@ -44,6 +46,7 @@ public struct SettingsFeature: Sendable {
   }
 
   @Dependency(\.helperRegistration) var registration
+  @Dependency(\.dock) var dock
   @Dependency(\.dismiss) var dismiss
 
   public init() {}
@@ -72,6 +75,12 @@ public struct SettingsFeature: Sendable {
         guard !state.isReadOnly, isOn != state.configuration.settings.menuBarShowsLayer else { return .none }
         state.$configuration.withLock { $0.settings.menuBarShowsLayer = isOn }
         return .none
+
+      case let .showDockIconChanged(isOn):
+        // Not part of the configuration file, so allowed while it's read-only.
+        guard isOn != state.showDockIcon else { return .none }
+        state.$showDockIcon.withLock { $0 = isOn }
+        return .run { _ in await dock.setIconVisible(isOn) }
 
       case let .launchAtLoginChanged(isOn):
         // Not part of the configuration file, so allowed while it's read-only.
