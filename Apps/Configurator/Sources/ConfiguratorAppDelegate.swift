@@ -5,8 +5,9 @@ import ConfiguratorFeature
 /// before the app quits.
 @MainActor
 final class ConfiguratorAppDelegate: NSObject, NSApplicationDelegate {
-  func applicationWillFinishLaunching(_: Notification) {
-    // Before the window appears, so a hidden Dock icon never flashes up.
+  func applicationDidBecomeActive(_: Notification) {
+    // Not earlier: launching as a regular app is what brings the window to the front. The Dock
+    // icon shows up briefly; reopening the app makes it regular again, so check every time.
     DockIcon.applyStoredPreference()
   }
 

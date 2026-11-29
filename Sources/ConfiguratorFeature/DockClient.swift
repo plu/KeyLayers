@@ -30,13 +30,15 @@ public extension DependencyValues {
 
 /// Switches the app's activation policy.
 public enum DockIcon {
-  /// Hides the icon if the user turned it off; call before the app finishes launching.
+  /// Hides or shows the icon as the user chose; call whenever the app becomes active.
+  ///
+  /// Not before launch: an accessory app that launches isn't activated, so its window would open
+  /// behind the frontmost app. And opening it again (the helper's "Open KeyLayers…", Finder) turns
+  /// it back into a regular app, Dock icon included.
   @MainActor
   public static func applyStoredPreference() {
     @Shared(.showDockIcon) var showDockIcon
-    if !showDockIcon {
-      NSApp.setActivationPolicy(.accessory)
-    }
+    apply(visible: showDockIcon)
   }
 
   @MainActor
@@ -44,10 +46,22 @@ public enum DockIcon {
     let policy: NSApplication.ActivationPolicy = visible ? .regular : .accessory
     guard NSApp.activationPolicy() != policy else { return }
     NSApp.setActivationPolicy(policy)
-    // Becoming an accessory app deactivates it; keep the window in front.
-    NSApp.activate()
+    // Switching deactivates the app, after this call returns: win the activation back on the next
+    // turn. A plain activate() only asks and loses to the app now in front.
+    DispatchQueue.main.async {
+      (NSApp as any ForcedActivation).activate(ignoringOtherApps: true)
+    }
   }
 }
+
+/// `NSApplication.activate(ignoringOtherApps:)` without its deprecation warning (warnings are
+/// errors): its replacement, `activate()`, doesn't win the activation back.
+@MainActor
+private protocol ForcedActivation {
+  func activate(ignoringOtherApps: Bool)
+}
+
+extension NSApplication: ForcedActivation {}
 
 public extension SharedKey where Self == AppStorageKey<Bool>.Default {
   /// Whether the configurator shows its icon in the Dock. The helper never does.
