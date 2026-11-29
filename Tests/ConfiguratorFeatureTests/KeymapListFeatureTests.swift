@@ -181,4 +181,21 @@ struct KeymapListFeatureTests {
 
     await store.send(.binding(.set(\.selection, codingID))) { $0.selection = codingID }
   }
+
+  @Test func keymapsAreListedAToZ() throws {
+    var configuration = twoKeymaps()
+    configuration.keymaps.append(Keymap(id: uuid(10), name: "keymap 10", abbreviation: "K10"))
+    configuration.keymaps.append(Keymap(id: uuid(2), name: "Keymap 2", abbreviation: "K2"))
+    configuration.keymaps.append(Keymap(id: uuid(3), name: "Apps", abbreviation: "APP"))
+    let fakes = try Fakes(file: configuration)
+    let state = fakes.makeState { KeymapListFeature.State() }
+
+    #expect(state.sortedKeymaps.map(\.name) == ["Apps", "Coding", "Default", "Keymap 2", "keymap 10"])
+    // The file keeps its order.
+    #expect(state.configuration.keymaps.map(\.name) == ["Default", "Coding", "keymap 10", "Keymap 2", "Apps"])
+  }
+}
+
+private func uuid(_ value: Int) -> UUID {
+  UUID(uuidString: "00000000-0000-0000-0000-\(String(format: "%012x", value))")!
 }

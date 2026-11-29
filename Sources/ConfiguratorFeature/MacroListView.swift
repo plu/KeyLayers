@@ -21,7 +21,7 @@ public struct MacroListView: View {
       ) {
         store.send(.addTapped)
       }
-      ForEach(store.configuration.macros) { macro in
+      ForEach(store.sortedMacros) { macro in
         MacroRow(macro: macro, isSelected: macro.id == store.selection) {
           store.selection = macro.id
         }
