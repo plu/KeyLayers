@@ -27,6 +27,18 @@ public struct KeymapListFeature: Sendable {
       $configuration.loadError != nil
     }
 
+    /// The keymaps as the sidebar lists them: by name, A to Z ("Keymap 2" before "Keymap 10").
+    /// The file keeps its own order.
+    public var sortedKeymaps: [Keymap] {
+      configuration.keymaps.sorted { lhs, rhs in
+        switch lhs.name.localizedStandardCompare(rhs.name) {
+        case .orderedAscending: true
+        case .orderedDescending: false
+        case .orderedSame: lhs.abbreviation.localizedStandardCompare(rhs.abbreviation) == .orderedAscending
+        }
+      }
+    }
+
     var abbreviations: Set<String> {
       Set(configuration.keymaps.map(\.abbreviation))
     }

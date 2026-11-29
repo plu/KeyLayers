@@ -21,7 +21,7 @@ public struct KeymapListView: View {
       ) {
         store.send(.addTapped)
       }
-      ForEach(store.configuration.keymaps) { keymap in
+      ForEach(store.sortedKeymaps) { keymap in
         let isDefault = keymap.id == store.configuration.defaultKeymapID
         KeymapRow(keymap: keymap, isDefault: isDefault, isSelected: keymap.id == store.selection) {
           store.selection = keymap.id

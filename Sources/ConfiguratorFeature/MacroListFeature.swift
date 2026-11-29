@@ -22,6 +22,18 @@ public struct MacroListFeature: Sendable {
       $configuration.loadError != nil
     }
 
+    /// The macros as the sidebar lists them: by name, A to Z ("Macro 2" before "Macro 10").
+    /// The file keeps its own order.
+    public var sortedMacros: [Macro] {
+      configuration.macros.sorted { lhs, rhs in
+        switch lhs.name.localizedStandardCompare(rhs.name) {
+        case .orderedAscending: true
+        case .orderedDescending: false
+        case .orderedSame: lhs.id.uuidString < rhs.id.uuidString
+        }
+      }
+    }
+
     /// "New Macro", then "New Macro 2", "New Macro 3", ...
     func uniqueName(_ base: String) -> String {
       let names = Set(configuration.macros.map(\.name))

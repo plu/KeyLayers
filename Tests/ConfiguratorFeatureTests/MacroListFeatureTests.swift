@@ -118,4 +118,16 @@ struct MacroListFeatureTests {
     await store.send(.deleteTapped(macroID))
     #expect(fakes.fileData == corrupt)
   }
+
+  @Test func macrosAreListedAToZ() throws {
+    var configuration = configuration()
+    configuration.macros.append(Macro(id: uuid(10), name: "macro 10", steps: []))
+    configuration.macros.append(Macro(id: uuid(2), name: "Macro 2", steps: []))
+    configuration.macros.append(Macro(id: uuid(3), name: "Arrow", steps: []))
+    let fakes = try Fakes(file: configuration)
+    let state = fakes.makeState { MacroListFeature.State() }
+
+    #expect(state.sortedMacros.map(\.name) == ["Arrow", "Greet", "Macro 2", "macro 10"])
+    #expect(state.configuration.macros.map(\.name) == ["Greet", "macro 10", "Macro 2", "Arrow"])
+  }
 }
