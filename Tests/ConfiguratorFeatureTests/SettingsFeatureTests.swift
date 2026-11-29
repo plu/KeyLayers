@@ -139,33 +139,4 @@ struct SettingsFeatureTests {
       $0.registrationError = "The input service couldn't be enabled: Operation not permitted"
     }
   }
-
-  @Test func dockIconToggleIsStoredAndApplied() async throws {
-    let fakes = try Fakes()
-    let store = makeStore(fakes)
-    #expect(store.state.showDockIcon)
-
-    await store.send(.showDockIconChanged(false)) {
-      $0.$showDockIcon.withLock { $0 = false }
-    }
-    await store.finish()
-    await store.send(.showDockIconChanged(false))
-    await store.send(.showDockIconChanged(true)) {
-      $0.$showDockIcon.withLock { $0 = true }
-    }
-    await store.finish()
-    #expect(fakes.dockIconChanges.value == [false, true])
-  }
-
-  @Test func dockIconCanChangeWhileReadOnly() async {
-    let fakes = Fakes(fileData: Data("{".utf8))
-    let store = makeStore(fakes)
-    #expect(store.state.isReadOnly)
-
-    await store.send(.showDockIconChanged(false)) {
-      $0.$showDockIcon.withLock { $0 = false }
-    }
-    await store.finish()
-    #expect(fakes.dockIconChanges.value == [false])
-  }
 }

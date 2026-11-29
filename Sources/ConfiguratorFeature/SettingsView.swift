@@ -1,7 +1,7 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// Settings sheet: double-tap timeout, layer HUD, menu bar text, Dock icon, launch helper at login.
+/// Settings sheet: double-tap timeout, layer HUD, menu bar text, launch helper at login.
 public struct SettingsView: View {
   let store: StoreOf<SettingsFeature>
 
@@ -76,24 +76,6 @@ public struct SettingsView: View {
 
         Section {
           Toggle(
-            "Show KeyLayers in the Dock",
-            isOn: Binding(
-              get: { store.showDockIcon },
-              set: { store.send(.showDockIconChanged($0)) }
-            )
-          )
-          .accessibilityIdentifier("settings.dockIcon")
-        } header: {
-          Text("Dock")
-        } footer: {
-          if !store.showDockIcon {
-            Text("Without a Dock icon, KeyLayers has no menu bar. Open it from the helper's menu.")
-              .foregroundStyle(.secondary)
-          }
-        }
-
-        Section {
-          Toggle(
             "Launch the helper at login",
             isOn: Binding(
               get: { store.launchAtLogin },
@@ -123,6 +105,6 @@ public struct SettingsView: View {
       .padding(.top, 4)
       .padding(.bottom, 16)
     }
-    .frame(width: 460, height: 540)
+    .frame(width: 460, height: 430)
   }
 }
